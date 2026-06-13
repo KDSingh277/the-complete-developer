@@ -2,16 +2,33 @@
 
 import fetch from "node-fetch";
 
-const routeHello = () => "Hello World!";
+/**
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @returns {string}
+ */
+const routeHello = (req, res) => "Hello World!";
 
-const routeAPINames = async () => {
+/**
+ * @typedef {Object} APIUser
+ * @property {number} id
+ * @property {string} name
+ */
+
+/**
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @returns {Promise<string>}
+ */
+const routeAPINames = async (req, res) => {
     const url = "https://www.usemodernfullstack.dev/api/v1/users";
     
+    /** @type {APIUser[]} */
     let data;
 
     try {
         const response = await fetch(url);
-        data = await response.json();
+        data = /** @type {APIUser[]} */ (await response.json());
     } catch (err) {
         return String(err);
     }
