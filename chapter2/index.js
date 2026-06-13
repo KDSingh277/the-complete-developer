@@ -4,23 +4,26 @@ import { routeHello, routeAPINames } from "./routes.js";
 import express from "express";
 
 const server = express();
-const port = 3000;
+
+/** @type {number} */
+const port = "3000";
 
 server.get("/hello", function (req, res) {
     const response = routeHello(req, res);
-    res.send(response);
+
+    res.status("200");
+    res.send(response.toUpperCase());
 });
 
-server.get("/api/names", async function (req, res) {
-    let response;
+server.get("/api/names/:limit", async function (req, res) {    let response;
     try {
         response = await routeAPINames(req, res);
     } catch (err) {
-        console.log(err);
+        console.log(err.message);
     }
-    res.send(response);
+    res.send(response.join("<br>"));
 });
 
 server.listen(port, function () {
-    console.log("Listening on " + port);
+    console.log("Listening on " + port.toFixed());
 });

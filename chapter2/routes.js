@@ -3,13 +3,6 @@
 import fetch from "node-fetch";
 
 /**
- * @param {import("express").Request} req
- * @param {import("express").Response} res
- * @returns {string}
- */
-const routeHello = (req, res) => "Hello World!";
-
-/**
  * @typedef {Object} APIUser
  * @property {number} id
  * @property {string} name
@@ -17,6 +10,16 @@ const routeHello = (req, res) => "Hello World!";
 
 /**
  * @param {import("express").Request} req
+ * @param {import("express").Response} res
+ * @returns {{ message: string }}
+ */
+const routeHello = (req, res) => {
+    res.setHeader("X-Textbook-Example", 123);
+    return { message: "Hello World!" };
+};
+
+/**
+ * @param {import("express").Request<{limit: string}>} req
  * @param {import("express").Response} res
  * @returns {Promise<string>}
  */
@@ -28,15 +31,19 @@ const routeAPINames = async (req, res) => {
 
     try {
         const response = await fetch(url);
-        data = /** @type {APIUser[]} */ (await response.json());
+        data =  await response.json();
     } catch (err) {
-        return String(err);
+        return err;
     }
-    const names = data
-        .map((item) => `id: ${item.id}, name: ${item.name}`)
 
+    const max = req.params.max.toFixed(0);
+
+    const names = data
+        .slice(0, max)
+        .map((item) => `id: ${item.userId}, name: ${item.fullName}`)
         .join("<br>");
-    return names;
+
+    return names.length;
 };
 
 export { routeHello, routeAPINames };
