@@ -1,6 +1,6 @@
 // Listing 2-22
 
-import fetch from "node-fetch";
+import fetch, { FetchError } from "node-fetch";
 
 /**
  * @typedef {Object} APIUser
@@ -21,29 +21,24 @@ const routeHello = (req, res) => {
 /**
  * @param {import("express").Request<{limit: string}>} req
  * @param {import("express").Response} res
- * @returns {Promise<string>}
+ * @returns {Promise<{length: number, names: string}>}
  */
 const routeAPINames = async (req, res) => {
     const url = "https://www.usemodernfullstack.dev/api/v1/users";
-    
+
     /** @type {APIUser[]} */
     let data;
 
-    try {
-        const response = await fetch(url);
-        data =  await response.json();
-    } catch (err) {
-        return err;
-    }
+    const response = await fetch(url);
+    data = /** @type {APIUser[]} */  (await response.json());
 
-    const max = req.params.max.toFixed(0);
-
+    const max = parseInt(req.params.limit, 10);
     const names = data
         .slice(0, max)
-        .map((item) => `id: ${item.userId}, name: ${item.fullName}`)
+        .map((item) => `id: ${item.id}, name: ${item.name}`)
         .join("<br>");
 
-    return names.length;
+    return { length: names.length, names: names };
 };
 
 export { routeHello, routeAPINames };

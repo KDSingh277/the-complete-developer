@@ -1,27 +1,30 @@
 // Listing 2-23
 
+import { FetchError } from "node-fetch";
 import { routeHello, routeAPINames } from "./routes.js";
 import express from "express";
 
 const server = express();
 
 /** @type {number} */
-const port = "3000";
+const port = 3000;
 
 server.get("/hello", function (req, res) {
     const response = routeHello(req, res);
 
-    res.status("200");
-    res.send(response.toUpperCase());
+    res.status(200);
+    res.send(response.message.toUpperCase());
 });
 
-server.get("/api/names/:limit", async function (req, res) {    let response;
+server.get("/api/names/:limit", async function (req, res) {
+    let response = {names: "", length: 0};
     try {
         response = await routeAPINames(req, res);
     } catch (err) {
-        console.log(err.message);
+        if (err instanceof FetchError)
+            console.log(err.message);
     }
-    res.send(response.join("<br>"));
+    res.send(response.names);
 });
 
 server.listen(port, function () {
